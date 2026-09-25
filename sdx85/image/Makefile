@@ -263,12 +263,6 @@ define Image/GenerateLcmCfgUbiImages
 	)
 endef
 
-ifeq ($(and $(wildcard $(RECOVERY_IMGS_PATH)/recoveryfs.ubi), $(wildcard $(RECOVERY_ROOTFS_PATH))),)
-define Ota/Build/ubi
-	$(warning "WARNING: Preconditions for OTA Package generation not met. Please ensure the recovery profile has been built!")
-endef
-endif
-
 define Image/mkfs/ubifs
 	$(call Image/GenerateUbiImages)
 	$(call Image/GenerateUbiImages,-ab)
@@ -409,22 +403,6 @@ define Image/ReGenerateBootImage
 	)
 	$(if $(filter y,$(CONFIG_BOOT_IMAGE_ENCRYPTION)),$(call Image/EncryptBootImage,$(IMAGE_PRODUCTS_DIR)); $(call Image/EncryptBootImage,$(IMAGE_PRODUCTS_DIR_AB)))
 endef
-
-ifeq ($(and $(wildcard $(RECOVERY_IMGS_PATH)/recoveryfs.img), $(wildcard $(RECOVERY_ROOTFS_PATH))),)
-define Ota/Build/ext4
-	$(warning "WARNING: Preconditions for OTA Package generation not met. Please ensure recovery profile has been built!")
-endef
-endif
-
-# Guard the PRPL squashfs OTA path the same way as ext4 above: Ota/Build/emmc_squash
-# copies from $(RECOVERY_ROOTFS_PATH) (recovery/root-$(BOARD)), so if the recovery
-# profile has not been built that copy hard-fails. Override the macro at parse time
-# with a warning-only stub so a main-only build degrades gracefully instead of erroring.
-ifeq ($(wildcard $(RECOVERY_ROOTFS_PATH)),)
-define Ota/Build/emmc_squash
-	$(warning "WARNING: Preconditions for OTA Package generation not met. Please ensure recovery profile has been built!")
-endef
-endif
 
 define Ota/Build/ext4-full
 	$(call Ota/Build/ext4)
