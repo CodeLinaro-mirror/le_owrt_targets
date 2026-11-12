@@ -78,7 +78,7 @@ QTIGROUPS_cpe-min:=QTIBSP QTIBSPPROP QTICORE QTICOREPROP QTISSMGR QTISSMGRPROP \
 	QTICOREINTERNAL QTISENSORSPROP QTINTERNAL \
 	QTIDATA QTIDATAPROP QTIDATAINTERNAL \
 	QTIPERFPROP \
-	QTIIPQ QTIIPQPROP \
+	QTIIPQ QTIIPQPROP QTIPRPLOPEN \
 	QTISECURITY QTISECURITYPROP QTISECURITYINTERNAL \
 	QTIEMERGENCYALERTPROP
 
@@ -88,7 +88,7 @@ define Profile/cpe-min
 		$(COREBSP_UTILS) $(UTILS) \
 		$(call qti_exclude_filter_all,$(QTIGROUPS_cpe-min),cpe-min) \
 		-edk2 -mkbootimg -linux-msm-5.4_dt -lacpd libtirpc -swconfig \
-		-iw-full
+		-iw
 endef
 
 define Profile/cpe-min/Description
