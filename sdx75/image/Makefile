@@ -41,10 +41,6 @@ SED_BIN_PATH = $(TOPDIR)/build_dir/host/sed-4.9/sed/sed
 EXT4_IMAGE_SIZE = 408944640
 endif
 
-ifeq ($(TARGET_VARIANT),debug)
-KERNEL_CMDLINE = "ro rootwait console=ttyMSM0,115200,n8 androidboot.hardware=qcom msm_rtb.filter=0x237 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe"
-endif
-
 ROOTFS_VOLUME_SIZE_AB = "115MiB"
 SYSTEM_VOLUME_SIZE_G = "150MiB"
 SYSTEM_VOLUME_SIZE = "110MiB"
@@ -58,8 +54,16 @@ else
 ROOTFS_VOLUME_SIZE = $(SYSTEM_VOLUME_SIZE_G)
 endif
 
-ifeq ($(TARGET_VARIANT),perf)
-KERNEL_CMDLINE = "ro rootwait console=ttyMSM0,115200,n8 androidboot.hardware=qcom msm_rtb.filter=0x237 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe no_console_suspend=1 loglevel=0"
+ifeq ($(PROFILE),cpe-v1-min)
+MEM_CMDLINE = mem=661M
+endif
+
+BASE_KERNEL_CMDLINE = ro rootwait console=ttyMSM0,115200,n8 androidboot.hardware=qcom msm_rtb.filter=0x237 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe
+
+ifeq ($(TARGET_VARIANT),debug)
+KERNEL_CMDLINE = "$(strip $(BASE_KERNEL_CMDLINE) $(MEM_CMDLINE))"
+else ifeq ($(TARGET_VARIANT),perf)
+KERNEL_CMDLINE = "$(strip $(BASE_KERNEL_CMDLINE) $(MEM_CMDLINE) no_console_suspend=1 loglevel=0)"
 endif
 
 TARGET_SHA_TYPE = "sha256"
