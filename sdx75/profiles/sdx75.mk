@@ -98,6 +98,25 @@ endef
 
 $(eval $(call Profile,cpe-v1-min))
 
+define Profile/cpe-512
+        NAME:=Qualcomm Technologies Inc., Pinnacles' CPE-V1 512 Profile
+        PACKAGES:=$(OPENWRT_STANDARD) \
+                $(COREBSP_UTILS) $(UTILS) \
+                $(QTIBSP) $(QTIBSPPROP) $(QTICORE) $(QTICOREPROP) $(QTISSMGR) $(QTISSMGRPROP) \
+                $(QTIDATA) $(QTIDATAPROP) $(QTICTAINTERNAL) $(QTISSDK) \
+                $(QTILOCATION) $(QTILOCATIONPROP) $(QTILOCATIONINTERNAL) $(QTINTERNAL) \
+                $(QTICOREINTERNAL) $(QTISECURITY) $(QTISECURITYPROP) $(QTISECURITYINTERNAL) $(QTIDATAINTERNAL) $(QTISENSORSPROP) $(QTIMSDCPROP) \
+                -edk2 -mkbootimg -linux-msm-5.4_dt -lacpd libtirpc -swconfig -lftp $(RECOVERYUPDATER) -bind -bind-dig \
+                -iw-full
+endef
+
+define Profile/cpe-512/Description
+        CPE profile for 512 MB variant.
+        Enables cpe-512 set of modules for sdx75 target.
+endef
+
+$(eval $(call Profile,cpe-512))
+
 define Profile/mbb-min
         NAME:=Qualcomm Technologies Inc., Pinnacles' MBB Minimal Profile
         PACKAGES:=$(OPENWRT_STANDARD) \
