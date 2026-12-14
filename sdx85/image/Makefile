@@ -61,9 +61,14 @@ SED_BIN_PATH = $(TOPDIR)/build_dir/host/sed-4.9/sed/sed
 EXT4_IMAGE_SIZE =  477626880
 endif
 
+KERNEL_CMDLINE_MEM = 649M
+ifneq ($(PRPL_VERSION),)
+KERNEL_CMDLINE_MEM = 717M
+endif
+
 ifeq ($(TARGET_VARIANT),debug)
 ifeq ($(PROFILE),cpe-min)
-KERNEL_CMDLINE = "ro rootwait mem=649M console=ttyMSM0,115200,n8 androidboot.hardware=qcom msm_rtb.filter=0x237 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe"
+KERNEL_CMDLINE = "ro rootwait mem=$(KERNEL_CMDLINE_MEM) console=ttyMSM0,115200,n8 androidboot.hardware=qcom msm_rtb.filter=0x237 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe"
 else
 KERNEL_CMDLINE = "ro rootwait console=ttyMSM0,115200,n8 androidboot.hardware=qcom msm_rtb.filter=0x237 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe"
 endif
@@ -87,7 +92,7 @@ endif
 
 ifeq ($(TARGET_VARIANT),perf)
 ifeq ($(PROFILE),cpe-min)
-KERNEL_CMDLINE = "ro rootwait mem=649M console=ttynull androidboot.hardware=qcom msm_rtb.filter=0x237 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe"
+KERNEL_CMDLINE = "ro rootwait mem=$(KERNEL_CMDLINE_MEM) console=ttynull androidboot.hardware=qcom msm_rtb.filter=0x237 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe"
 else
 KERNEL_CMDLINE = "ro rootwait console=ttynull androidboot.hardware=qcom msm_rtb.filter=0x237 lpm_levels.sleep_disabled=1 firmware_class.path=/lib/firmware/updates,/firmware/image service_locator.enable=1 net.ifnames=0 atlantic_fwd.rx_ring_size=512 atlantic_fwd.rx_linear=1 pcie_ports=compat pci=pcie_bus_safe"
 endif
@@ -263,12 +268,6 @@ define Image/GenerateLcmCfgUbiImages
 	)
 endef
 
-ifeq ($(and $(wildcard $(RECOVERY_IMGS_PATH)/recoveryfs.ubi), $(wildcard $(RECOVERY_ROOTFS_PATH))),)
-define Ota/Build/ubi
-	$(warning "WARNING: Preconditions for OTA Package generation not met. Please ensure the recovery profile has been built!")
-endef
-endif
-
 define Image/mkfs/ubifs
 	$(call Image/GenerateUbiImages)
 	$(call Image/GenerateUbiImages,-ab)
@@ -414,22 +413,6 @@ define Image/ReGenerateBootImage
 	)
 	$(if $(filter y,$(CONFIG_BOOT_IMAGE_ENCRYPTION)),$(call Image/EncryptBootImage,$(IMAGE_PRODUCTS_DIR)); $(call Image/EncryptBootImage,$(IMAGE_PRODUCTS_DIR_AB)))
 endef
-
-ifeq ($(and $(wildcard $(RECOVERY_IMGS_PATH)/recoveryfs.img), $(wildcard $(RECOVERY_ROOTFS_PATH))),)
-define Ota/Build/ext4
-	$(warning "WARNING: Preconditions for OTA Package generation not met. Please ensure recovery profile has been built!")
-endef
-endif
-
-# Guard the PRPL squashfs OTA path the same way as ext4 above: Ota/Build/emmc_squash
-# copies from $(RECOVERY_ROOTFS_PATH) (recovery/root-$(BOARD)), so if the recovery
-# profile has not been built that copy hard-fails. Override the macro at parse time
-# with a warning-only stub so a main-only build degrades gracefully instead of erroring.
-ifeq ($(wildcard $(RECOVERY_ROOTFS_PATH)),)
-define Ota/Build/emmc_squash
-	$(warning "WARNING: Preconditions for OTA Package generation not met. Please ensure recovery profile has been built!")
-endef
-endif
 
 define Ota/Build/ext4-full
 	$(call Ota/Build/ext4)
